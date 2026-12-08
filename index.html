@@ -280,10 +280,11 @@ main,footer,.hero2,.interlude{position:relative;z-index:1}
 .hr{display:flex;gap:1rem;align-items:center;color:var(--dim);white-space:nowrap}.hr b{color:var(--lime);font-weight:400;font-variant-numeric:tabular-nums}
 @media(max-width:820px){.hr #cursec{display:none}.hudnav{gap:.9rem}.hud{letter-spacing:.08em;font-size:.68rem}.hl{display:none}.frame{display:none}}
 /* boot */
-#boot{display:none;position:fixed;inset:0;z-index:100;background:#000;place-items:center;padding:2rem;clip-path:inset(0 0 0 0);transition:clip-path .9s cubic-bezier(.7,0,.2,1)}
+#boot{display:none;position:fixed;inset:0;z-index:100;background:#000;place-items:start center;padding:2rem;clip-path:inset(0 0 0 0);transition:clip-path .9s cubic-bezier(.7,0,.2,1)}
 .boot #boot{display:grid}.boot.live #boot{clip-path:inset(0 0 100% 0)}
-#bootlog{margin:0;color:var(--lime);font-size:clamp(.72rem,1.7vw,.95rem);line-height:1.9;white-space:pre-wrap;max-width:62ch;width:100%}
-#bootlog b{color:var(--bone);font-weight:400}#bootlog em{color:var(--gold);font-style:normal}
+#bootlog{margin:18vh 0 0;color:var(--lime);font-size:clamp(.72rem,1.7vw,.95rem);line-height:1.9;white-space:pre-wrap;max-width:62ch;width:100%}
+#bootlog b{color:var(--bone);font-weight:400}#bootlog i{font-style:normal;color:var(--dim)}#bootlog .ps1{color:var(--lime)}#bootlog .ps2{color:var(--dim)}#bootlog .ps3{color:var(--gold)}#bootlog .cur{animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+#bootbar{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:.5rem;padding:.8rem 1.2rem;border-bottom:1px solid var(--line);color:var(--dim);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase}#bootbar span{width:9px;height:9px;border-radius:50%;background:#222}#bootbar b{margin-left:auto;font-weight:400;color:var(--gold)}#bootbar em{font-style:normal;margin-left:.8rem}#bootlog em{color:var(--gold);font-style:normal}
 #skip{position:absolute;right:1.4rem;bottom:1.2rem;background:none;border:1px solid var(--line);color:var(--dim);padding:.5rem .9rem;cursor:pointer;letter-spacing:.14em;text-transform:uppercase}
 #skip:hover{color:var(--lime);border-color:var(--lime)}
 /* hero */
@@ -379,7 +380,7 @@ if(!calm&&!seen)d.classList.add('boot');setTimeout(function(){d.classList.remove
 <div class="hud"><a class="hl mono" href="#top">LIME<i>//</i>PORTFOLIO</a>
   <nav class="hudnav mono" aria-label="Sections"><a href="#work">Work</a><a href="#experience">Experience</a><a href="#archon">Archon</a><a href="#report">Report</a><a href="#writing">Writing</a><a href="#contact">Contact</a><a href="Muhammed_Ali_CV.pdf">CV</a></nav>
   <span class="hr mono"><span id="cursec">Index</span><b id="clock">--:--:--</b></span></div>
-<div id="boot" role="presentation"><pre id="bootlog" class="mono"></pre><button id="skip" class="mono" type="button">skip</button></div>
+<div id="boot" role="presentation"><div id="bootbar" class="mono"><span></span><span></span><span></span><em>lime@arch: ~</em><b>Arch Linux</b></div><pre id="bootlog" class="mono"></pre><button id="skip" class="mono" type="button">skip</button></div>
 
 
 <header class="hero2" id="top">
@@ -609,7 +610,8 @@ if(!calm&&!seen)d.classList.add('boot');setTimeout(function(){d.classList.remove
   }
   /* boot sequence */
   var log=$('#bootlog'),started=false;
-  var lines=[['$ ','lime --open portfolio'],['[ ok ] ','identity ..... <b>Muhammed Ali</b>'],['[ ok ] ','focus ........ <b>web, API and internal systems testing</b>'],['[ ok ] ','tooling ...... <b>malhound, jscope, vulny</b>'],['[ ok ] ','status ....... <b>open to opportunities, not actively looking</b>'],['[ .. ] ','rendering <em>_</em>']];
+  var PS='<span class="ps1">lime</span><span class="ps2">@</span><span class="ps1">arch</span> <span class="ps3">~</span> <span class="ps2">$</span> ';
+  var lines=[[PS,'./open-portfolio',1],['<i>[ ok ]</i> ','os ........... <b>Arch Linux</b>'],['<i>[ ok ]</i> ','identity ..... <b>Muhammed Ali</b>'],['<i>[ ok ]</i> ','focus ........ <b>web, API and internal systems testing</b>'],['<i>[ ok ]</i> ','tooling ...... <b>malhound, jscope, vulny</b>'],['<i>[ ok ]</i> ','status ....... <b>open to opportunities, not actively looking</b>'],['<i>[ .. ]</i> ','rendering portfolio']];
   function go(){
     if(started)return;started=true;
     try{sessionStorage.setItem('booted','1')}catch(e){}
@@ -620,13 +622,14 @@ if(!calm&&!seen)d.classList.add('boot');setTimeout(function(){d.classList.remove
     var li=0,ci=0,out='';
     (function type(){
       if(started)return;
-      if(li>=lines.length){setTimeout(go,420);return;}
-      var L=lines[li],plain=L[1].replace(/<[^>]+>/g,'');
+      if(li>=lines.length){log.innerHTML=out+'\n'+PS+'<em class="cur">\u258c</em>';setTimeout(go,650);return;}
+      var L=lines[li],plain=L[1].replace(/<[^>]+>/g,''),human=!!L[2];
       if(ci===0&&li>0)out+='\n';
       if(ci===0)out+=L[0];
-      ci+=3;
-      if(ci>=plain.length){out+=L[1];ci=0;li++;log.innerHTML=out;setTimeout(type,li===1?260:150);return;}
-      var shown=plain.slice(0,ci);log.innerHTML=out+shown+'<em>▌</em>';setTimeout(type,18);
+      ci+=human?1:3;
+      if(ci>=plain.length){out+=L[1];ci=0;li++;log.innerHTML=out;setTimeout(type,li===1?380:li===2?240:110);return;}
+      var shown=plain.slice(0,ci);log.innerHTML=out+shown+'<em class="cur">\u258c</em>';
+      var ch=plain.charAt(ci-1);setTimeout(type,human?(ch==='-'||ch==='/'?120:38+Math.random()*60):14);
     })();
     $('#skip').addEventListener('click',go);addEventListener('keydown',function(e){if(e.key==='Escape'||e.key==='Enter')go();});
   }else{d.classList.add('live');if(!calm)decode($('#name'),'Muhammed Ali',1100);}
